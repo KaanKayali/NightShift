@@ -2,8 +2,6 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -17,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -36,6 +35,14 @@ jobs:
 
       - name: Build Angular app
         run: npm run build -- --base-href /NightShiftLast/
+
+      - name: Verify Pages output
+        run: |
+          test -s dist/nightshift/browser/index.html
+          test -s dist/nightshift/browser/manifest.webmanifest
+          test -n "$(find dist/nightshift/browser -maxdepth 1 -name 'main-*.js' -print -quit)"
+          test -n "$(find dist/nightshift/browser -maxdepth 1 -name 'polyfills-*.js' -print -quit)"
+          test -n "$(find dist/nightshift/browser -maxdepth 1 -name 'styles-*.css' -print -quit)"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
