@@ -1,0 +1,182 @@
+<div class="app-shell" [attr.lang]="language">
+  @if (authLoading) {
+    <main class="auth-page" aria-live="polite">
+      <div class="auth-loading">Loading NightShift...</div>
+    </main>
+  } @else if (!user) {
+    <main class="auth-page">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <img class="auth-mark" src="icons/nightshift-512.png" alt="" />
+        <div class="auth-brand">
+          <span class="auth-brand-name"><span>Night</span><span>Shift</span></span>
+          <span class="auth-version">v{{ version }}</span>
+        </div>
+        <h1 id="auth-title">{{ authMode === 'login' ? text.loginTitle : text.registerTitle }}</h1>
+        <button class="google-button" type="button" (click)="loginWithGoogle()">
+          <img class="google-mark" src="google-logo.png" alt="" />
+          {{ text.googleLogin }}
+        </button>
+        <div class="auth-divider"><span>or</span></div>
+        <form class="auth-form" (ngSubmit)="loginWithEmail()">
+          <label>
+            <span>{{ text.email }}</span>
+            <input type="email" name="email" [(ngModel)]="email" autocomplete="email" required />
+          </label>
+          <label>
+            <span>{{ text.password }}</span>
+            <input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required minlength="6" />
+          </label>
+          @if (authError) {
+            <p class="auth-error">{{ authError }}</p>
+          }
+          @if (authSuccess) {
+            <p class="auth-success">{{ authSuccess }}</p>
+          }
+          @if (authMode === 'login') {
+            <button class="forgot-password" type="button" (click)="resetPassword()">{{ text.forgotPassword }}</button>
+          }
+          <button class="primary-button" type="submit" [disabled]="authLoading">
+            {{ authMode === 'login' ? text.login : text.register }}
+          </button>
+        </form>
+        <button class="auth-switch" type="button" (click)="setAuthMode(authMode === 'login' ? 'register' : 'login')">
+          {{ authMode === 'login' ? text.needAccount : text.haveAccount }}
+        </button>
+      </section>
+    </main>
+  } @else {
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="NightShift" (click)="$event.preventDefault(); closeSettings(); setTab('sleep')">
+        <img class="brand-mark" src="icons/nightshift-512.png" alt="" />
+        <span class="brand-name"><span>Night</span><span>Shift</span></span>
+        <span class="version">v{{ version }}</span>
+      </a>
+      <div class="header-actions">
+        <button class="icon-button" type="button" [attr.aria-label]="text.settings" (click)="openSettings()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h9m4 0h3M4 17h3m4 0h9" />
+            <circle cx="15" cy="7" r="2" />
+            <circle cx="9" cy="17" r="2" />
+          </svg>
+        </button>
+        <button class="icon-button" type="button" [attr.aria-label]="text.logout" (click)="openLogoutDialog()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 5H5v14h5M14 8l4 4-4 4m4-4H9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    @if (currentPage === 'settings') {
+      <main class="settings-page">
+        <button class="back-button" type="button" [attr.aria-label]="text.back" (click)="closeSettings()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13" /></svg>
+          <span>{{ text.back }}</span>
+        </button>
+        <h1>{{ text.settings }}</h1>
+        <section class="settings-section">
+          <h2>{{ text.language }}</h2>
+          <div class="language-options" role="group" [attr.aria-label]="text.language">
+            <button type="button" [class.selected]="language === 'en'" [attr.aria-pressed]="language === 'en'" (click)="setLanguage('en')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.8 12h16.4M12 3.5a13.6 13.6 0 0 1 0 17M12 3.5a13.6 13.6 0 0 0 0 17" /></svg>
+              <span>English</span>
+              @if (language === 'en') {
+                <svg class="selected-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+              }
+            </button>
+            <button type="button" [class.selected]="language === 'de'" [attr.aria-pressed]="language === 'de'" (click)="setLanguage('de')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.8 12h16.4M12 3.5a13.6 13.6 0 0 1 0 17M12 3.5a13.6 13.6 0 0 0 0 17" /></svg>
+              <span>Deutsch</span>
+              @if (language === 'de') {
+                <svg class="selected-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+              }
+            </button>
+          </div>
+        </section>
+        <section class="settings-section">
+          <h2>{{ text.timeFormat }}</h2>
+          <div class="language-options" role="group" [attr.aria-label]="text.timeFormat">
+            <button type="button" [class.selected]="timeFormat === '24h'" [attr.aria-pressed]="timeFormat === '24h'" (click)="setTimeFormat('24h')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>
+              <span>{{ text.time24Hour }}</span>
+              @if (timeFormat === '24h') {
+                <svg class="selected-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+              }
+            </button>
+            <button type="button" [class.selected]="timeFormat === '12h'" [attr.aria-pressed]="timeFormat === '12h'" (click)="setTimeFormat('12h')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>
+              <span>{{ text.time12Hour }}</span>
+              @if (timeFormat === '12h') {
+                <svg class="selected-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+              }
+            </button>
+          </div>
+        </section>
+        <footer class="settings-about">
+          <p>{{ text.madeBy }} <a href="https://github.com/KaanKayali" target="_blank" rel="noopener noreferrer">@KaanKayali</a></p>
+          <a href="https://github.com/KaanKayali/NightShiftLast" target="_blank" rel="noopener noreferrer">{{ text.githubRepository }}</a>
+        </footer>
+      </main>
+    } @else {
+      <main class="sleep-page" id="active-panel" role="tabpanel" tabindex="0" [attr.aria-labelledby]="activeTab + '-tab'">
+        @if (activeTab === 'sleep') {
+          <app-sleep-tab [context]="tabContext" />
+        } @else if (activeTab === 'nap') {
+          <app-nap-tab [context]="tabContext" />
+        } @else {
+          <app-statistics-tab [context]="tabContext" />
+        }
+      </main>
+      <nav class="bottom-nav" role="tablist" [attr.aria-label]="text.mainNavigation">
+        <button id="sleep-tab" class="nav-item" type="button" role="tab" aria-controls="active-panel" [attr.aria-selected]="activeTab === 'sleep'" [class.active]="activeTab === 'sleep'" (click)="setTab('sleep')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18V8.5a1 1 0 0 1 1-1H9a3 3 0 0 1 3 3V18m0-4h5a3.5 3.5 0 0 1 3.5 3.5V18M3.5 18h17M6 4.5v3" /></svg>
+          <span>{{ text.sleep }}</span>
+        </button>
+        <button id="nap-tab" class="nav-item" type="button" role="tab" aria-controls="active-panel" [attr.aria-selected]="activeTab === 'nap'" [class.active]="activeTab === 'nap'" (click)="setTab('nap')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5h14M7 18.5V11a5 5 0 0 1 10 0v7.5M9 5l1-1m5 1-1-1m-2 5v3" /></svg>
+          <span>{{ text.nap }}</span>
+        </button>
+        <button id="statistics-tab" class="nav-item" type="button" role="tab" aria-controls="active-panel" [attr.aria-selected]="activeTab === 'statistics'" [class.active]="activeTab === 'statistics'" (click)="setTab('statistics')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16v-4m5 4V7m5 9v-6" /><circle cx="6.5" cy="10" r="1" /><circle cx="11.5" cy="5" r="1" /><circle cx="16.5" cy="8" r="1" /></svg>
+          <span>{{ text.statistics }}</span>
+        </button>
+      </nav>
+    }
+
+    @if (confirmationAction) {
+      <div class="dialog-backdrop" role="presentation" (click)="closeConfirmationDialog()">
+        <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmation-title" (click)="$event.stopPropagation()">
+          <h2 id="confirmation-title">{{ confirmationTitle }}</h2>
+          <p>{{ confirmationQuestion }}</p>
+          <div class="dialog-actions">
+            <button class="dialog-button cancel" type="button" (click)="closeConfirmationDialog()">{{ text.cancel }}</button>
+            <button class="dialog-button confirm" [class.destructive]="confirmationAction === 'deleteNight'" type="button" (click)="confirmAction()">{{ confirmationLabel }}</button>
+          </div>
+        </section>
+      </div>
+    }
+    @if (showSleepSummary && savedNight) {
+      <div class="dialog-backdrop" role="presentation">
+        <section class="sleep-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="sleep-summary-title">
+          <div class="summary-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+          </div>
+          <h2 id="sleep-summary-title">{{ text.nightSaved }}</h2>
+          <p>{{ text.nightSavedText }}</p>
+          <dl class="sleep-summary-details">
+            <div><dt>{{ text.nightDate }}</dt><dd>{{ savedNight.date }}</dd></div>
+            <div><dt>{{ text.bedtime }}</dt><dd>{{ formatStoredTime(savedNight.bedtime) }}</dd></div>
+            <div><dt>{{ text.wakeTime }}</dt><dd>{{ formatStoredTime(savedNight.wakeTime) }}</dd></div>
+            <div><dt>{{ text.duration }}</dt><dd>{{ formatDuration(savedNight.durationHours) }}</dd></div>
+            <div><dt>{{ text.eveningScoreLabel }}</dt><dd>{{ savedNight.eveningScore }}/10</dd></div>
+            <div><dt>{{ text.morningScoreLabel }}</dt><dd>{{ savedNight.morningScore }}/10</dd></div>
+            @if (savedNight.description) {
+              <div><dt>{{ text.description }}</dt><dd>{{ savedNight.description }}</dd></div>
+            }
+          </dl>
+          <button class="summary-done-button" type="button" (click)="closeSleepSummary()">{{ text.done }}</button>
+        </section>
+      </div>
+    }
+  }
+</div>

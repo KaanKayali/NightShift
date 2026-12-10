@@ -1,0 +1,22 @@
+<div class="chart-week-nav">
+  <button type="button" [disabled]="!canGoToPreviousWeek" [attr.aria-label]="previousWeekLabel" (click)="changeWeek(-1)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+  </button>
+  <span>{{ weekRangeLabel }}</span>
+  <button type="button" [disabled]="!canGoToNextWeek" [attr.aria-label]="nextWeekLabel" (click)="changeWeek(1)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+  </button>
+</div>
+<div class="sleep-chart" role="group" [attr.aria-label]="ariaWeekLabel" [style.--baseline-ratio]="baselineRatio">
+  @for (day of chartDays; track day.date) {
+    <div class="chart-day" [attr.title]="day.record ? formatDuration(day.record.durationHours) : noNightsLabel">
+      <span class="chart-duration">{{ day.record ? formatDuration(day.record.durationHours) : '—' }}</span>
+      <div class="chart-bar-track">
+        <span class="chart-bar" [class.has-record]="day.record" [class.poor-sleep]="day.record && day.record.morningScore <= 5" [style.height]="day.barHeight"></span>
+      </div>
+      <span class="chart-label">{{ day.label }}</span>
+    </div>
+  }
+  <span class="chart-baseline" aria-hidden="true"></span>
+</div>
+<p class="chart-legend"><span class="chart-baseline-key" aria-hidden="true"></span>{{ baselineLabel }} · {{ barsLabel }}</p>

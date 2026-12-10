@@ -1,0 +1,95 @@
+@if (context.sleepState === 'planning') {
+  <section class="sleep-planning">
+    <div class="sleep-target">
+      <svg class="sleep-target-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V8.5a1 1 0 0 1 1-1H9a3 3 0 0 1 3 3V18m0-4h5a3.5 3.5 0 0 1 3.5 3.5V18M3 18h17M6 4.5v3" /></svg>
+      <span class="sleep-target-label">{{ context.text.targetSleep }}</span>
+      <strong>{{ context.formatTarget() }}</strong>
+      <span class="sleep-target-note">{{ context.text.noSavedSleep }}</span>
+    </div>
+
+    <div class="sleep-summary">
+      <div class="sleep-schedule-item">
+        <div class="sleep-schedule-heading">
+          <svg class="schedule-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" /></svg>
+          <span>{{ context.text.goToBed }}</span>
+        </div>
+        <strong>{{ context.bedTimeText || '—' }}</strong>
+        <p class="sleep-hint">{{ context.text.goToBedHint }}</p>
+      </div>
+      <div class="sleep-schedule-item">
+        <div class="sleep-schedule-heading">
+          <svg class="schedule-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+          <span>{{ context.text.alarmNow }}</span>
+        </div>
+        <strong>{{ context.alarmTimeText || '—' }}</strong>
+        <p class="sleep-hint">{{ context.text.alarmNowHint }}</p>
+      </div>
+    </div>
+
+    <div class="feel-section">
+      <div class="section-heading">
+        <span>{{ context.text.howFeel }}</span>
+        <strong>{{ context.eveningScore }}</strong>
+      </div>
+      <div class="score-options" role="radiogroup" [attr.aria-label]="context.text.howFeel">
+        @for (score of [1,2,3,4,5,6,7,8,9,10]; track score) {
+          <button type="button" [class.selected]="context.eveningScore === score" [attr.aria-pressed]="context.eveningScore === score" (click)="context.eveningScore = score">{{ score }}</button>
+        }
+      </div>
+      <p class="sleep-hint">{{ context.text.eveningScoreHint }}</p>
+    </div>
+
+    <div class="deadline-section">
+      <button class="deadline-toggle" type="button" [attr.aria-pressed]="context.deadlineEnabled" (click)="context.deadlineEnabled = !context.deadlineEnabled; context.updateSleepTimes()">
+        <span>{{ context.text.latestWake }}</span>
+        <span class="toggle-track" [class.on]="context.deadlineEnabled"><span></span></span>
+      </button>
+      @if (context.deadlineEnabled) {
+        <input class="deadline-input" type="time" name="deadline" [attr.lang]="context.timeFormat === '24h' ? 'en-GB' : 'en-US'" [(ngModel)]="context.deadline" (ngModelChange)="context.updateSleepTimes()" />
+      }
+      <p class="sleep-hint">{{ context.text.latestWakeHint }}</p>
+    </div>
+
+    <button class="start-sleep-button" type="button" (click)="context.startSleep()">
+      <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>
+      {{ context.text.startSleep }}
+    </button>
+  </section>
+} @else if (context.sleepState === 'running') {
+  <section class="sleep-running">
+    <div class="running-orb">
+      <span>{{ context.countdownText }}</span>
+    </div>
+    <h1>{{ context.text.running }}</h1>
+    <div class="wake-detail">
+      <span>{{ context.text.wakeAlarm }}</span>
+      <strong>{{ context.sleepSession ? context.formatTime(context.sleepSession.alarmTime) : '—' }}</strong>
+    </div>
+    <div class="running-actions">
+      <button class="awake-button" type="button" (click)="context.wakeNow()">{{ context.text.imAwake }}</button>
+      <button class="cancel-sleep-button" type="button" (click)="context.requestCancelSleep()">{{ context.text.cancelSleep }}</button>
+    </div>
+  </section>
+} @else {
+  <section class="morning-page">
+    <div class="morning-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" /></svg>
+    </div>
+    <h1>{{ context.text.goodMorning }}</h1>
+    <div class="section-heading">
+      <span>{{ context.text.morningFeeling }}</span>
+      <strong>{{ context.morningScore }}</strong>
+    </div>
+    <div class="score-options morning-scores" role="radiogroup" [attr.aria-label]="context.text.morningFeeling">
+      @for (score of [1,2,3,4,5,6,7,8,9,10]; track score) {
+        <button type="button" [class.selected]="context.morningScore === score" [attr.aria-pressed]="context.morningScore === score" (click)="context.morningScore = score">{{ score }}</button>
+      }
+    </div>
+    <label class="sleep-description-field">
+      <span>{{ context.text.description }}</span>
+      <textarea name="sleepDescription" [(ngModel)]="context.sleepDescription" maxlength="50" [placeholder]="context.text.descriptionPlaceholder"></textarea>
+      <small>{{ context.sleepDescription.length }}/50 · {{ context.text.descriptionLimit }}</small>
+    </label>
+    <button class="start-sleep-button" type="button" (click)="context.saveAndStopAlarm()">{{ context.text.saveStop }}</button>
+  </section>
+}

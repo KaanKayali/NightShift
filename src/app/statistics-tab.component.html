@@ -1,0 +1,244 @@
+<section class="statistics-page" [attr.aria-label]="context.text.statistics">
+  <article class="recommendation-card">
+    <h1>{{ context.greeting }}</h1>
+    <p>{{ context.sleepRecords.length > 0 ? context.text.recommendationSubtitle : context.text.recommendationNoData }}</p>
+    <div class="recommendation-times">
+      <div class="recommendation-time">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7h4a4 4 0 0 1 4 4v3m0-4h5a5 5 0 0 1 5 5M3 18h18M6 8V5" /></svg>
+        <div>
+          <strong>{{ context.recommendedBedTimeText || '—' }}</strong>
+          <span>{{ context.text.bedtime }}</span>
+        </div>
+      </div>
+      <div class="recommendation-time">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 14h14M7 10h10M12 3v3m-6 0 2 2m10-2-2 2" /></svg>
+        <div>
+          <strong>{{ context.recommendedWakeTimeText || '—' }}</strong>
+          <span>{{ context.text.wakeTime }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="recommendation-duration">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>
+      <span>{{ context.remainingSleepText ? context.text.remainingSleep + ': ' + context.remainingSleepText : context.formatDuration(context.recommendationSleepHours) + ' ' + context.text.targetSleep }}</span>
+    </div>
+  </article>
+
+  @if (context.statsError) {
+    <p class="stats-error" role="alert">{{ context.statsError }}</p>
+  }
+  @if (context.statsLoading) {
+    <p class="stats-loading" role="status">{{ context.text.loading }}</p>
+  }
+
+  <div class="stats-overview">
+    <article class="stats-metric">
+      <div class="stats-metric-heading">
+        <svg class="stats-metric-icon bed-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V8.5a1 1 0 0 1 1-1H9a3 3 0 0 1 3 3V18m0-4h5a3.5 3.5 0 0 1 3.5 3.5V18M3 18h17M6 4.5v3" /></svg>
+        <span>{{ context.text.sleepNeedLabel }}</span>
+      </div>
+      <strong>{{ context.formatDuration(context.sleepNeedHours) }}</strong>
+    </article>
+    <article class="stats-metric">
+      <div class="stats-metric-heading">
+        @if (context.sleepDebtHours < -0.005) {
+          <svg class="stats-metric-icon debt-warning-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6m0 4h.01" /></svg>
+        } @else {
+          <svg class="stats-metric-icon debt-clear-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+        }
+        <span>{{ context.text.sleepDebtLabel }}</span>
+      </div>
+      <strong>{{ context.formatSleepDebt(context.sleepDebtHours) }}</strong>
+    </article>
+    <article class="stats-metric">
+      <div class="stats-metric-heading">
+        <svg class="stats-metric-icon restedness-icon" [class.good]="context.restednessMood === 'good'" [class.neutral]="context.restednessMood === 'neutral'" [class.low]="context.restednessMood === 'low'" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8.5 9.5h.01m7-.01h.01" />
+          @if (context.restednessMood === 'good') {
+            <path d="M8 14c1 1.5 2.3 2.2 4 2.2s3-.7 4-2.2" />
+          } @else if (context.restednessMood === 'neutral') {
+            <path d="M8.5 15h7" />
+          } @else {
+            <path d="M8 16c1-1.5 2.3-2.2 4-2.2s3 .7 4 2.2" />
+          }
+        </svg>
+        <span>{{ context.text.restednessAverageLabel }}</span>
+      </div>
+      <strong>{{ context.formatRestednessAverage() }}</strong>
+    </article>
+  </div>
+
+  <section class="stats-card">
+    <h2>{{ context.text.lastNightLabel }}</h2>
+    @if (context.lastNight) {
+      <div class="last-night-details">
+        <span>{{ context.formatDate(context.lastNight.date) }}</span>
+        <strong>{{ context.formatDuration(context.lastNight.durationHours) }}</strong>
+        <span>{{ context.text.bedtime }} {{ context.formatStoredTime(context.lastNight.bedtime) }} · {{ context.text.wakeTime }} {{ context.formatStoredTime(context.lastNight.wakeTime) }}</span>
+        <span>{{ context.text.morningScoreLabel }}: {{ context.lastNight.morningScore }}/10</span>
+      </div>
+    } @else {
+      <p class="stats-muted">{{ context.text.noNights }}</p>
+    }
+  </section>
+
+  <section class="stats-card">
+    <h2>{{ context.text.recentWeekLabel }}</h2>
+    <app-sleep-week-chart
+      [records]="context.sleepRecords"
+      [sleepNeedHours]="context.sleepNeedHours"
+      [language]="context.language"
+      [noNightsLabel]="context.text.noNights"
+      [previousWeekLabel]="context.text.previousWeek"
+      [nextWeekLabel]="context.text.nextWeek"
+      [baselineLabel]="context.text.sleepNeedBaseline"
+      [barsLabel]="context.text.chartLegend"
+    />
+  </section>
+
+  <section class="stats-card">
+    <h2>{{ context.text.recentNapsLabel }}</h2>
+    @if (context.napRecords.length > 0) {
+      <div class="nap-history-list">
+        @for (nap of context.napRecords.slice(0, 5); track nap.id) {
+          <div class="nap-history-row">
+            <span>{{ context.formatDate(nap.date) }}</span>
+            <strong>{{ nap.actualMinutes }} min</strong>
+            <span>{{ nap.rating === 'groggy' ? context.text.napGroggy : nap.rating === 'normal' ? context.text.napNormal : context.text.napSharp }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="stats-muted">{{ context.text.noNaps }}</p>
+    }
+  </section>
+
+  <button class="add-night-button" type="button" [disabled]="context.statsLoading" (click)="context.openManualNightForm()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    <span>{{ context.text.addPastNight }}</span>
+  </button>
+
+  <details class="history-card" [open]="context.showSleepHistory || context.showManualNightForm" (toggle)="context.onSleepHistoryToggle($event)">
+    <summary>{{ context.text.historyLabel }} <span>({{ context.sleepRecords.length }})</span></summary>
+    @if (context.showManualNightForm && !context.editingNightDate) {
+      <section class="manual-night-card" aria-labelledby="manual-night-title">
+        <h2 id="manual-night-title">{{ context.text.addNightTitle }}</h2>
+        <form class="manual-night-form" (ngSubmit)="context.saveManualNight()">
+          <label>
+            <span>{{ context.text.nightDate }}</span>
+            <input type="date" name="manualNightDate" [(ngModel)]="context.manualNightDate" [max]="context.todayDateKey" required />
+          </label>
+          <div class="manual-time-fields">
+            <label>
+              <span>{{ context.text.bedtime }}</span>
+              <input type="time" name="manualBedtime" [attr.lang]="context.timeFormat === '24h' ? 'en-GB' : 'en-US'" [(ngModel)]="context.manualBedtime" required />
+            </label>
+            <label>
+              <span>{{ context.text.wakeTime }}</span>
+              <input type="time" name="manualWakeTime" [attr.lang]="context.timeFormat === '24h' ? 'en-GB' : 'en-US'" [(ngModel)]="context.manualWakeTime" required />
+            </label>
+          </div>
+          <div class="manual-score-fields">
+            <label>
+              <span>{{ context.text.eveningScoreLabel }} (1–10)</span>
+              <input type="number" name="manualEveningScore" min="1" max="10" [(ngModel)]="context.manualEveningScore" required />
+            </label>
+            <label>
+              <span>{{ context.text.morningScoreLabel }} (1–10)</span>
+              <input type="number" name="manualMorningScore" min="1" max="10" [(ngModel)]="context.manualMorningScore" required />
+            </label>
+          </div>
+          <label>
+            <span>{{ context.text.description }}</span>
+            <textarea name="manualNightDescription" [(ngModel)]="context.manualNightDescription" maxlength="50" [placeholder]="context.text.descriptionPlaceholder"></textarea>
+            <small>{{ context.manualNightDescription.length }}/50 · {{ context.text.descriptionLimit }}</small>
+          </label>
+          @if (context.manualNightError) {
+            <p class="stats-error" role="alert">{{ context.manualNightError }}</p>
+          }
+          <div class="manual-night-actions">
+            <button class="secondary-button" type="button" (click)="context.requestDiscardManualNight()">{{ context.text.cancel }}</button>
+            <button class="start-sleep-button" type="submit" [disabled]="context.savingManualNight">{{ context.text.saveNight }}</button>
+          </div>
+        </form>
+      </section>
+    }
+    @if (context.sleepRecords.length > 0) {
+      <div class="night-history-list">
+        @for (record of context.sleepRecords; track record.date) {
+          <div class="night-history-swipe" [class.delete-revealed]="context.revealedNightDate === record.date" (pointerdown)="context.startNightSwipe($event)" (pointerup)="context.endNightSwipe($event, record)" (pointercancel)="context.cancelNightSwipe()">
+            <article class="night-history-row">
+              <div class="night-history-info">
+                <strong>{{ context.formatDate(record.date) }}</strong>
+                <span>{{ context.formatStoredTime(record.bedtime) }} – {{ context.formatStoredTime(record.wakeTime) }} · {{ context.formatDuration(record.durationHours) }}</span>
+                <span>{{ context.text.eveningScoreLabel }} {{ record.eveningScore }}/10 · {{ context.text.morningScoreLabel }} {{ record.morningScore }}/10</span>
+                @if (record.description) {
+                  <span class="night-history-description">{{ record.description }}</span>
+                }
+              </div>
+              <div class="night-history-actions">
+                <button class="edit-night-button" type="button" [disabled]="context.statsLoading" [attr.aria-label]="context.text.editNight + ' ' + context.formatDate(record.date)" (click)="context.editNight(record)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg>
+                </button>
+                <button class="delete-night-button" type="button" [disabled]="context.statsLoading" [attr.aria-label]="context.text.deleteNight + ' ' + context.formatDate(record.date)" (click)="context.deleteNight(record)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
+                  <span>{{ context.text.deleteNight }}</span>
+                </button>
+              </div>
+            </article>
+            @if (context.showManualNightForm && context.editingNightDate === record.date) {
+              <section class="manual-night-card inline-edit-card" aria-labelledby="manual-night-title">
+                <h2 id="manual-night-title">{{ context.text.editNight }}</h2>
+                <form class="manual-night-form" (ngSubmit)="context.saveManualNight()">
+                  <label>
+                    <span>{{ context.text.nightDate }}</span>
+                    <input type="date" name="manualNightDate" [(ngModel)]="context.manualNightDate" [max]="context.todayDateKey" required />
+                  </label>
+                  <div class="manual-time-fields">
+                    <label>
+                      <span>{{ context.text.bedtime }}</span>
+                      <input type="time" name="manualBedtime" [attr.lang]="context.timeFormat === '24h' ? 'en-GB' : 'en-US'" [(ngModel)]="context.manualBedtime" required />
+                    </label>
+                    <label>
+                      <span>{{ context.text.wakeTime }}</span>
+                      <input type="time" name="manualWakeTime" [attr.lang]="context.timeFormat === '24h' ? 'en-GB' : 'en-US'" [(ngModel)]="context.manualWakeTime" required />
+                    </label>
+                  </div>
+                  <div class="manual-score-fields">
+                    <label>
+                      <span>{{ context.text.eveningScoreLabel }} (1–10)</span>
+                      <input type="number" name="manualEveningScore" min="1" max="10" [(ngModel)]="context.manualEveningScore" required />
+                    </label>
+                    <label>
+                      <span>{{ context.text.morningScoreLabel }} (1–10)</span>
+                      <input type="number" name="manualMorningScore" min="1" max="10" [(ngModel)]="context.manualMorningScore" required />
+                    </label>
+                  </div>
+                  <label>
+                    <span>{{ context.text.description }}</span>
+                    <textarea name="manualNightDescription" [(ngModel)]="context.manualNightDescription" maxlength="50" [placeholder]="context.text.descriptionPlaceholder"></textarea>
+                    <small>{{ context.manualNightDescription.length }}/50 · {{ context.text.descriptionLimit }}</small>
+                  </label>
+                  @if (context.manualNightError) {
+                    <p class="stats-error" role="alert">{{ context.manualNightError }}</p>
+                  }
+                  <div class="manual-night-actions">
+                    <button class="secondary-button" type="button" (click)="context.requestDiscardManualNight()">{{ context.text.cancel }}</button>
+                    <button class="start-sleep-button" type="submit" [disabled]="context.savingManualNight">{{ context.text.saveNight }}</button>
+                  </div>
+                </form>
+              </section>
+            }
+            <button class="swipe-delete-button" type="button" [disabled]="context.statsLoading" [attr.aria-label]="context.text.deleteNight + ' ' + context.formatDate(record.date)" (click)="context.deleteNight(record)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
+              <span>{{ context.text.deleteNight }}</span>
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="stats-muted">{{ context.text.noNights }}</p>
+    }
+  </details>
+</section>

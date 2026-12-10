@@ -1,0 +1,67 @@
+@if (context.napState === 'planning') {
+  <section class="nap-planning">
+    <div class="nap-target">
+      <span class="nap-target-label">{{ context.text.napDuration }}</span>
+      <div class="nap-options" role="radiogroup" [attr.aria-label]="context.text.napDuration">
+        <button type="button" [class.selected]="context.napTargetMinutes === 20" [attr.aria-pressed]="context.napTargetMinutes === 20" (click)="context.selectNapDuration(20)">
+          <svg class="nap-option-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M9 2h6m-3 0v3" /></svg>
+          <span>20</span>
+          <small>min</small>
+          <p>{{ context.text.napShortExplanation }}</p>
+        </button>
+        <button type="button" [class.selected]="context.napTargetMinutes === 90" [attr.aria-pressed]="context.napTargetMinutes === 90" (click)="context.selectNapDuration(90)">
+          <svg class="nap-option-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M9 2h6m-3 0v3" /></svg>
+          <span>90</span>
+          <small>min</small>
+          <p>{{ context.text.napLongExplanation }}</p>
+        </button>
+      </div>
+    </div>
+
+    <div class="nap-wake-card">
+      <span>{{ context.text.napWake }}</span>
+      <strong>{{ context.napWakeTimeText || '—' }}</strong>
+    </div>
+
+    <button class="start-nap-button" type="button" (click)="context.startNap()">
+      <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>
+      {{ context.text.startNap }}
+    </button>
+  </section>
+} @else if (context.napState === 'running') {
+  <section class="nap-running">
+    <div class="nap-orb">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5h14M7 18.5V11a5 5 0 0 1 10 0v7.5M9 5l1-1m5 1-1-1m-2 5v3" /></svg>
+      <span>{{ context.napCountdownText }}</span>
+    </div>
+    <h1>{{ context.text.napRunning }}</h1>
+    <div class="wake-detail">
+      <span>{{ context.text.napWake }}</span>
+      <strong>{{ context.napSession ? context.formatTime(context.napSession.alarmTime) : '—' }}</strong>
+    </div>
+    <div class="nap-running-actions">
+      <button class="awake-nap-button" type="button" (click)="context.wakeNapNow()">{{ context.text.endNap }}</button>
+      <button class="cancel-nap-button" type="button" (click)="context.requestCancelNap()">{{ context.text.cancelNap }}</button>
+    </div>
+  </section>
+} @else {
+  <section class="nap-rating">
+    <div class="nap-rating-icon" aria-hidden="true">☀</div>
+    <h1>{{ context.text.napRatingTitle }}</h1>
+    <div class="nap-rating-options" role="radiogroup" [attr.aria-label]="context.text.napRatingTitle">
+      <button type="button" [class.selected]="context.napRating === 'groggy'" [attr.aria-pressed]="context.napRating === 'groggy'" (click)="context.selectNapRating('groggy')">
+        <span aria-hidden="true">😴</span>
+        <strong>{{ context.text.napGroggy }}</strong>
+      </button>
+      <button type="button" [class.selected]="context.napRating === 'normal'" [attr.aria-pressed]="context.napRating === 'normal'" (click)="context.selectNapRating('normal')">
+        <span aria-hidden="true">😐</span>
+        <strong>{{ context.text.napNormal }}</strong>
+      </button>
+      <button type="button" [class.selected]="context.napRating === 'sharp'" [attr.aria-pressed]="context.napRating === 'sharp'" (click)="context.selectNapRating('sharp')">
+        <span aria-hidden="true">⚡</span>
+        <strong>{{ context.text.napSharp }}</strong>
+      </button>
+    </div>
+    <button class="start-nap-button" type="button" [disabled]="!context.napRating" (click)="context.saveNap()">{{ context.text.saveNap }}</button>
+  </section>
+}

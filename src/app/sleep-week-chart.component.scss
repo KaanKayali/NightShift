@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+
+.chart-week-nav {
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.chart-week-nav span {
+  color: #d7d4dc;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-week-nav button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #dedee2;
+  background: #3a3b41;
+  cursor: pointer;
+}
+
+.chart-week-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chart-week-nav svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sleep-chart {
+  position: relative;
+  min-height: 154px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.chart-day {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 18px 1fr 18px;
+  justify-items: center;
+  gap: 5px;
+}
+
+.chart-duration,
+.chart-label {
+  color: #aaaab2;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.chart-bar-track {
+  position: relative;
+  width: min(100%, 28px);
+  height: 108px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #3a3b41;
+}
+
+.chart-bar {
+  width: 100%;
+  min-height: 0;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, #ad8bc1, #6266a5);
+}
+
+.chart-bar.has-record {
+  min-height: 6px;
+}
+
+.chart-bar.poor-sleep {
+  background: linear-gradient(180deg, #e78d91, #a94e5a);
+}
+
+.chart-baseline {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  top: calc(27px + (108px * (1 - var(--baseline-ratio))));
+  border-top: 1px dashed rgb(255 255 255 / 85%);
+  pointer-events: none;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 13px 0 0;
+  color: #8f9099;
+  font-size: 11px;
+}
+
+.chart-baseline-key {
+  width: 18px;
+  flex: 0 0 auto;
+  border-top: 1px dashed #dedee2;
+}
+
+@media (min-width: 700px) {
+  .chart-week-nav span {
+    font-size: 15px;
+  }
+
+  .chart-duration,
+  .chart-label {
+    font-size: 12px;
+  }
+
+  .chart-bar-track {
+    height: 120px;
+  }
+
+  .chart-baseline {
+    top: calc(27px + (120px * (1 - var(--baseline-ratio))));
+  }
+
+  .chart-legend {
+    font-size: 13px;
+  }
+}
