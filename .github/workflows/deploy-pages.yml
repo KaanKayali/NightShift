@@ -34,7 +34,7 @@ jobs:
         run: npm ci
 
       - name: Build Angular app
-        run: npm run build -- --base-href /NightShiftLast/
+        run: npm run build -- --base-href /NightShift/
 
       - name: Verify Pages output
         run: |
